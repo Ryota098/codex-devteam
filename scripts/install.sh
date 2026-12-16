@@ -35,6 +35,9 @@ python3 -B "$repo_dir/scripts/remove_legacy_role_hooks.py" \
 cp "$repo_dir/scripts/retired_flowctl_compat.py" "$runtime_dir/flowctl"
 rm -f "$runtime_dir/flowctl_lib.py" "$runtime_dir/validate_handoff.py"
 chmod 755 "$runtime_dir/flowctl"
+cp "$repo_dir/scripts/next_action.py" "$runtime_dir/next-action"
+chmod 755 "$runtime_dir/next-action"
+"$runtime_dir/next-action" --install-codex "$HOME/.codex/hooks.json"
 echo "removed: retired workflow hooks and engine"
 echo "installed: pass-through compatibility bridge for already-open sessions -> ~/.ai-devteam/bin/flowctl"
 
@@ -56,4 +59,5 @@ echo "note: ai-devteam is opt-in; roleless sessions stay normal until an explici
 echo "note: existing projects are not rewritten; copy $repo_dir/AGENTS.md to each Codex project and the matching CLAUDE.md to each Claude project when common rules change"
 echo "note: new role Skills explicitly reread the matching project rule; existing sessions need one reread and do not need a restart"
 echo "note: Codex permission profiles are optional hardening; legacy sandbox_mode in ~/.codex/config.toml takes precedence and disables them"
+echo "note: next time you open Codex, choose 'Trust all and continue' on the 'Hooks need review' screen; Claude needs no extra step"
 echo "done"

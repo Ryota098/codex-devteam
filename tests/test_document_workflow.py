@@ -159,6 +159,24 @@ class DocumentWorkflowTest(unittest.TestCase):
         self.assertIn("監査是正の即時handoff", scenarios)
         self.assertIn("監査結果の即時次アクション", scenarios)
 
+    def test_audit_sessions_continue_within_the_same_feature(self) -> None:
+        rules = RULES.read_text(encoding="utf-8")
+        pm = (REPO / "codex" / "skills" / "pm" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("同じ機能の監査は、別taskも再監査も、前回と同じ", rules)
+        self.assertNotIn("監査は監査単位で独立させる", rules)
+        self.assertIn("### 監査セッションの選び方", pm)
+        self.assertIn("同じ文を貼り付け", pm)
+        for relative_path in ("codex/skills/auditor/SKILL.md", "claude/skills/auditor/SKILL.md"):
+            auditor = (REPO / relative_path).read_text(encoding="utf-8")
+            self.assertIn("前回の結論や記憶を根拠にせず", auditor, relative_path)
+
+    def test_next_action_is_never_optional(self) -> None:
+        self.assertIn("最後を必ず`即時次アクション:`の行で終える", RULES.read_text(encoding="utf-8"))
+        for skill in ROLE_SKILLS:
+            self.assertIn("`即時次アクション: なし（理由）`", skill.read_text(encoding="utf-8"), skill)
+        for document in (REPO / "codex" / "skills").rglob("*.md"):
+            self.assertNotIn("求めた場合だけ", document.read_text(encoding="utf-8"), document)
+
     def test_distributed_rules_are_product_neutral(self) -> None:
         documents = [RULES, REPO / "README.md"]
         documents.extend((REPO / "codex" / "skills").rglob("*.md"))
