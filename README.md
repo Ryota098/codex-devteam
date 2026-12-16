@@ -121,7 +121,7 @@ docs/flow/<機能名>/
   spec.md              決まった仕様
   tech-lead/           設計の相談と決定
   task-01/
-    instruction.md     実装担当への指示
+    instruction.md     実装担当への指示と、あなたの依頼の原文
     report.md          実装担当の報告
     audit-claude.md    Claudeの監査結果
     audit-codex.md     Codexの監査結果

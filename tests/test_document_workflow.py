@@ -177,6 +177,22 @@ class DocumentWorkflowTest(unittest.TestCase):
         for document in (REPO / "codex" / "skills").rglob("*.md"):
             self.assertNotIn("求めた場合だけ", document.read_text(encoding="utf-8"), document)
 
+    def test_original_request_and_broken_code_checks_are_required(self) -> None:
+        skills = REPO / "codex" / "skills"
+        rules = RULES.read_text(encoding="utf-8")
+        self.assertIn("発言の原文のまま`instruction.md`の冒頭へ残す", rules)
+        self.assertIn("対象の挙動を一時的に壊すと失敗する", rules)
+        self.assertIn("「オーナーの依頼（原文）」", (skills / "pm" / "SKILL.md").read_text(encoding="utf-8"))
+        implementer = (skills / "implementer" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("「オーナーの依頼（原文）」", implementer)
+        self.assertIn("どう壊すと失敗したか", implementer)
+        loop = (skills / "implementer" / "references" / "implementation-loop.md").read_text(encoding="utf-8")
+        self.assertIn("壊した変更の戻し忘れ", loop)
+        for relative_path in ("codex/skills/auditor/SKILL.md", "claude/skills/auditor/SKILL.md"):
+            auditor = (REPO / relative_path).read_text(encoding="utf-8")
+            self.assertIn("「オーナーの依頼（原文）」", auditor, relative_path)
+            self.assertIn("対象の挙動を壊しても失敗しないテスト", auditor, relative_path)
+
     def test_distributed_rules_are_product_neutral(self) -> None:
         documents = [RULES, REPO / "README.md"]
         documents.extend((REPO / "codex" / "skills").rglob("*.md"))
