@@ -199,6 +199,16 @@ class DocumentWorkflowTest(unittest.TestCase):
         gates = (pm / "references" / "delivery-gates.md").read_text(encoding="utf-8")
         self.assertIn("日本語のコミット文を必ず付ける", gates)
 
+    def test_handoffs_are_short_and_name_their_sender(self) -> None:
+        self.assertIn("資料にない内容だけを書き足す", RULES.read_text(encoding="utf-8"))
+        for side, sender in (("codex", "Codex監査"), ("claude", "Claude監査")):
+            auditor = (REPO / side / "skills" / "auditor" / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn(f"{sender}の結果: 修正必要", auditor)
+            self.assertNotIn("blocking指摘:", auditor)
+        skills = REPO / "codex" / "skills"
+        self.assertIn("PMからの監査依頼: [機能名/task]", (skills / "pm" / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertIn("実装担当の提出: [機能名/task]", (skills / "implementer" / "SKILL.md").read_text(encoding="utf-8"))
+
     def test_distributed_rules_are_product_neutral(self) -> None:
         documents = [RULES, REPO / "README.md"]
         documents.extend((REPO / "codex" / "skills").rglob("*.md"))
