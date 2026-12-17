@@ -193,6 +193,12 @@ class DocumentWorkflowTest(unittest.TestCase):
             self.assertIn("「オーナーの依頼（原文）」", auditor, relative_path)
             self.assertIn("対象の挙動を壊しても失敗しないテスト", auditor, relative_path)
 
+    def test_commit_requests_carry_a_japanese_message(self) -> None:
+        pm = REPO / "codex" / "skills" / "pm"
+        self.assertIn("### コミットを頼むとき", (pm / "SKILL.md").read_text(encoding="utf-8"))
+        gates = (pm / "references" / "delivery-gates.md").read_text(encoding="utf-8")
+        self.assertIn("日本語のコミット文を必ず付ける", gates)
+
     def test_distributed_rules_are_product_neutral(self) -> None:
         documents = [RULES, REPO / "README.md"]
         documents.extend((REPO / "codex" / "skills").rglob("*.md"))

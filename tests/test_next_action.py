@@ -102,10 +102,30 @@ class NextActionTest(unittest.TestCase):
         self.assertIn("コードブロックがありません", response["reason"])
 
     def test_owner_action_and_no_action_end_quietly(self) -> None:
-        for destination in ("なし（質問への回答のみ）", "オーナー（コミット後「コミットしました」と返信）"):
+        for destination in (
+            "なし（質問への回答のみ）",
+            "オーナー（A案かB案かを返信）",
+            "オーナー（コミット済みなので、監査結果を待ってください）",
+            "オーナー（今回はコミット不要です。画面を確認してください）",
+        ):
             with self.subTest(destination=destination):
                 self.assertEqual(self.run_hook(f"回答です。\n\n即時次アクション: {destination}"), {})
         self.assertIsNone(self.copied())
+
+    def test_commit_request_without_a_message_is_asked_for_once(self) -> None:
+        request = "即時次アクション: オーナー（今回の19ファイルをコミットし、「コミットしました」と返してください。pushは監査後です）"
+        response = self.run_hook(f"検証が終わりました。\n\n{request}")
+        self.assertEqual(response["decision"], "block")
+        self.assertIn("日本語のコミット文", response["reason"])
+        self.assertEqual(self.run_hook(request, stop_hook_active=True), {})
+        self.assertIsNone(self.copied())
+
+    def test_commit_message_is_copied_alone(self) -> None:
+        response = self.run_hook(
+            "即時次アクション: オーナー（19ファイルをコミットし、「コミットしました」と返してください）\n\n```text\n公開版を全環境で共通にする\n```"
+        )
+        self.assertEqual(self.copied(), "公開版を全環境で共通にする")
+        self.assertIn("コミット文をコピーしました", response["systemMessage"])
 
     def test_waiting_for_background_work_is_not_interrupted(self) -> None:
         self.assertEqual(self.run_hook("調査中です。", background_tasks=[{"id": "1", "status": "running"}]), {})

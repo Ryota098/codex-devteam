@@ -24,6 +24,8 @@ FENCE = re.compile(r"^(\s*)(`{3,}|~{3,})(.*)$")
 MARKER_LINE = re.compile(r"^[\s#*_`\-・]*" + MARKER + r"[\s*_`]*(?:[:：](.*))?$")
 # 貼付け文が要らない宛先
 NO_PROMPT_DESTINATION = re.compile(r"^(?:なし|不要|オーナー)")
+# オーナーへのコミットの依頼。「コミット済み」「コミットは不要」などは依頼とみなさない
+COMMIT_REQUEST = re.compile(r"^オーナー.*コミット(?!は?(?:不要|しない|せず|済み))", re.DOTALL)
 # Codexの会話記録に残る役割開始。文書中の言及と区別するため、発言の先頭だけを見る
 CODEX_ROLE_START = re.compile(rb'"\$(?:pm|tl|implementer|auditor)\b')
 CODEX_HOOK_COMMAND = '"$HOME/.ai-devteam/bin/next-action" --provider codex'
@@ -33,6 +35,8 @@ ASK_FOR_ACTION = """直前の返答に`即時次アクション:`の行があり
 - オーナーの操作や判断を待つ場合: `即時次アクション: オーナー（してほしいことと、終わったら返す言葉）`
 - 次の担当が不要な場合: `即時次アクション: なし（理由）`"""
 ASK_FOR_PROMPT = """`即時次アクション`に貼付け文のコードブロックがありません。直前の内容は繰り返さず、`即時次アクション:`の行と、そのまま貼り付けられるtextコードブロックだけを出力してください。"""
+
+ASK_FOR_COMMIT_MESSAGE = """オーナーにコミットを頼むときは、日本語のコミット文が必要です。直前の内容は繰り返さず、`即時次アクション:`の行と、コミット文だけを入れたtextコードブロックを出力してください。コミットの依頼ではない場合は、`即時次アクション:`の行だけをもう一度出力してください。"""
 
 
 class Block(NamedTuple):
@@ -131,12 +135,14 @@ def review(event: dict[str, Any], provider: str) -> dict[str, Any] | None:
         return None
 
     action = find_next_action(message)
+    commit = bool(action and COMMIT_REQUEST.match(action.destination))
     if action and action.prompt:
+        kind = "コミット文" if commit else "貼付け文"
         if not copy_to_clipboard(action.prompt):
-            return {"systemMessage": "貼付け文を自動でコピーできませんでした。表示された文を手動でコピーしてください"}
+            return {"systemMessage": f"{kind}を自動でコピーできませんでした。表示された文を手動でコピーしてください"}
         others = f"（ほかに{action.others}件あります）" if action.others else ""
-        return {"systemMessage": f"貼付け文をコピーしました: {action.destination[:120] or '宛先の記載なし'}{others}"}
-    if action and NO_PROMPT_DESTINATION.match(action.destination):
+        return {"systemMessage": f"{kind}をコピーしました: {action.destination[:120] or '宛先の記載なし'}{others}"}
+    if action and NO_PROMPT_DESTINATION.match(action.destination) and not commit:
         return None
 
     # 一度補ってもらった後や、裏で作業が続いている間は引き止めない
@@ -144,6 +150,8 @@ def review(event: dict[str, Any], provider: str) -> dict[str, Any] | None:
         return None
     if provider == "codex" and not is_codex_role_session(event.get("transcript_path")):
         return None
+    if commit:
+        return {"decision": "block", "reason": ASK_FOR_COMMIT_MESSAGE}
     return {"decision": "block", "reason": ASK_FOR_PROMPT if action else ASK_FOR_ACTION}
 
 
