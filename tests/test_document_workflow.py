@@ -195,7 +195,9 @@ class DocumentWorkflowTest(unittest.TestCase):
 
     def test_commit_requests_carry_a_japanese_message(self) -> None:
         pm = REPO / "codex" / "skills" / "pm"
-        self.assertIn("### コミットを頼むとき", (pm / "SKILL.md").read_text(encoding="utf-8"))
+        skill = (pm / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("### コミットを頼むとき", skill)
+        self.assertIn("前の返答で出したものでも", skill)
         gates = (pm / "references" / "delivery-gates.md").read_text(encoding="utf-8")
         self.assertIn("日本語のコミット文を必ず付ける", gates)
 

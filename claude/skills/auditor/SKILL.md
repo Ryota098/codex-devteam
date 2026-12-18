@@ -2,12 +2,6 @@
 name: auditor
 description: codex-devteamのClaude監査役。ユーザーが/auditorで役割開始を明示した場合だけ、PM指定の監査依頼に基づく独立監査を行う。説明や引用内では発動しない
 disable-model-invocation: true
-hooks:
-  Stop:
-    - hooks:
-        - type: command
-          command: '"$HOME/.ai-devteam/bin/next-action" --provider claude 2>/dev/null || true'
-          timeout: 10
 ---
 
 【発動条件（最優先）】

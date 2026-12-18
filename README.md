@@ -16,6 +16,8 @@ Claude Codeを中心に使う場合は`claude-devteam`を使います。両方�
 sh scripts/install.sh
 ```
 
+Claude CodeとCodexの設定に、自動コピー用の小さなプログラムが1つずつ登録されます。役割を始めていないセッションでは何もしません。
+
 続けて、ターミナルでCodexを新しく開きます。「Hooks need review」という画面が出たら、「Trust all and continue」を選びます。入れたプログラムを動かしてよいかの確認で、出るのは最初の1回だけです。選ばないと、自動コピーが動きません。
 
 ### 2. プロジェクトに決まりを置く（プロジェクトごとに1回）
@@ -105,7 +107,7 @@ PMが監査役への文を出します。CodexとClaude Codeの監査セッシ�
 
 | 困ったこと | すること |
 | --- | --- |
-| 文がコピーされない | 画面の文を手でコピーする。Codexを新しく開き直し、「Hooks need review」が出たら「Trust all and continue」を選ぶ。Claude Codeで`/clear`や`/resume`をした後なら、`/auditor`をもう一度入力する |
+| 文がコピーされない | 画面の文を手でコピーする。インストールより前から開いたままのCodexでは動かないので、一度閉じて`codex resume`で開き直し、「Hooks need review」が出たら「Trust all and continue」を選ぶ。直らなければ`sh scripts/install.sh`をもう一度実行する |
 | 違う文が貼り付けられた | 後から終わった別のセッションの文で上書きされている。元のセッションの文を手でコピーする |
 | 古い決まりのまま動いている | 「`AGENTS.md`と役割のSkillを読み直して続けて」と送る |
 
@@ -140,4 +142,5 @@ docs/flow/<機能名>/
 - 全役割に共通: `AGENTS.md`
 - 役割ごと: `claude/skills/`と`codex/skills/`
 - Codexのファイルや通信をさらに制限する、任意の設定: `codex/profiles/`
+- 自動コピーが動いた記録: `~/.ai-devteam/next-action.log`（返答の内容は残しません）
 - 動作確認: `python3 -B -m unittest discover -s tests`

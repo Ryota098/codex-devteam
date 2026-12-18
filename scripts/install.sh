@@ -37,7 +37,7 @@ rm -f "$runtime_dir/flowctl_lib.py" "$runtime_dir/validate_handoff.py"
 chmod 755 "$runtime_dir/flowctl"
 cp "$repo_dir/scripts/next_action.py" "$runtime_dir/next-action"
 chmod 755 "$runtime_dir/next-action"
-"$runtime_dir/next-action" --install-codex "$HOME/.codex/hooks.json"
+"$runtime_dir/next-action" --install-claude "$HOME/.claude/settings.json" --install-codex "$HOME/.codex/hooks.json"
 echo "removed: retired workflow hooks and engine"
 echo "installed: pass-through compatibility bridge for already-open sessions -> ~/.ai-devteam/bin/flowctl"
 
